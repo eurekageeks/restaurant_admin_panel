@@ -1,0 +1,51 @@
+/* Remove default margin and padding from the page */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.background {
+  height: 100vh;
+  width: 100%;
+  background-color:coral;
+  box-sizing: border-box;
+}
+.one {
+  color:rgb(171, 127, 16);
+  font-size: 22px;
+  font-display: block;
+  position: relative;
+    top: 50px;
+    left: 50px;
+}
+
+.two {
+  color:rgb(171, 127, 16);
+  font-size: 22px;
+  font-display: block;
+  position: relative;
+    top: 50px;
+    left: 500px;
+}
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px; /* space between cards */
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cards-container > * {
+  /* optional: make cards stretch full height */
+  width: 100%;
+}
+.page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: white;
+
+  display: flex;
+  flex-direction: column;
+}

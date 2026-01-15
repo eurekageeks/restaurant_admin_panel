@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Material Icons -->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+    body {
+        background-color: #f5f5f5;
+    }
+    h1 {
+        font-weight: 700;
+        margin-bottom: 30px;
+    }
+    .card {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-radius: 12px;
+    }
+    table input {
+        border: none;
+        background-color: transparent;
+        width: 100%;
+    }
+    table input:focus {
+        outline: none;
+        background-color: #fff;
+        border-radius: 4px;
+        padding: 2px 4px;
+        box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+</style>
+</head>
+<body>
+<div class="container py-5">
+    <h1 class="text-center text-primary">Admin Panel</h1>
+
+    <!-- Add Food Form -->
+    <div class="card p-4 mb-5">
+        <h3 class="mb-4">Add Food Item</h3>
+        <form id="foodForm" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" id="name" placeholder="Food Name" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <input type="text" id="category_name" placeholder="Category (e.g. Non Veg)" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+                <input type="number" id="price" placeholder="Price" class="form-control" required>
+            </div>
+            <div class="col-12 text-end">
+                <button class="btn btn-primary" type="submit">
+                    <span class="material-icons align-middle">add_circle</span> Add Food
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Food List Table -->
+    <div class="card p-4">
+        <h3 class="mb-4">Food List</h3>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="foodTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const apiUrl = "http://127.0.0.1:8000/admin/food";
+
+// Load all food items
+async function loadFood() {
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+    const table = document.getElementById("foodTable");
+    table.innerHTML = "";
+
+    data.forEach(food => {
+        table.innerHTML += `
+        <tr>
+            <td>${food.id}</td>
+            <td><input id="name-${food.id}" value="${food.name}" /></td>
+            <td><input id="cat-${food.id}" value="${food.category_name}" /></td>
+            <td><input type="number" id="price-${food.id}" value="${food.price}" /></td>
+            <td>
+                <button class="btn btn-sm btn-success me-2" onclick="updateFood(${food.id})">
+                    <span class="material-icons">edit</span>
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="deleteFood(${food.id})">
+                    <span class="material-icons">delete</span>
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+// Add food
+document.getElementById("foodForm").onsubmit = async (e) => {
+    e.preventDefault();
+    await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            category_name: document.getElementById("category_name").value,
+            price: parseFloat(document.getElementById("price").value)
+        })
+    });
+    document.getElementById("foodForm").reset();
+    loadFood();
+};
+
+// Update food
+async function updateFood(id) {
+    await fetch(`${apiUrl}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: document.getElementById(`name-${id}`).value,
+            category_name: document.getElementById(`cat-${id}`).value,
+            price: parseFloat(document.getElementById(`price-${id}`).value)
+        })
+    });
+    alert("Food updated!");
+}
+
+// Delete food
+async function deleteFood(id) {
+    if(!confirm("Are you sure you want to delete this item?")) return;
+    await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+    loadFood();
+}
+
+// Initial load
+loadFood();
+</script>
+
+</body>
+</html>
